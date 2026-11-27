@@ -1,0 +1,39 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+  pull_request:
+    paths-ignore: ["docs/**", "**.md"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: requirements_test.txt
+
+      - name: Install dependencies
+        run: |
+          uv venv
+          uv pip install -r requirements_test.txt
+
+      - name: Ruff
+        run: .venv/bin/ruff check .
+
+      - name: Pytest
+        run: .venv/bin/python -m pytest -q -p no:cacheprovider

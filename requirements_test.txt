@@ -1,2 +1,3 @@
 pytest-homeassistant-custom-component>=0.13.100
 ruff>=0.6
+pysnmp>=7.1.16,<8
